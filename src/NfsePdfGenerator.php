@@ -100,6 +100,7 @@ class NfsePdfGenerator
         }
 
         $tomaEndNac = $dps->toma->end->endNac ?? null;
+        $descricaoTributacaoMunicipal = trim((string) $infNFSe->xTribMun);
 
         $this->data = [
             'chaveAcesso' => $chaveAcesso,
@@ -107,7 +108,6 @@ class NfsePdfGenerator
             'localEmissao' => (string)$infNFSe->xLocEmi,
             'localPrestacao' => (string)$infNFSe->xLocPrestacao,
             'localIncidencia' => (string)$infNFSe->xLocIncid,
-            'tribNac' => (string)$infNFSe->xTribNac,
             'dataProcessamento' => $this->formatDateTime((string)$infNFSe->dhProc),
             'numeroDFSe' => (string)$infNFSe->nDFSe,
             'tpEmit' => (string) $dps->tpEmit,
@@ -144,6 +144,9 @@ class NfsePdfGenerator
                 'cMun' => $this->formatIBGE((string)($tomaEndNac->cMun ?? '-')),
             ],
             'servico' => [
+                'descricaoTributacao' => $descricaoTributacaoMunicipal !== ''
+                    ? $descricaoTributacaoMunicipal
+                    : (string) $infNFSe->xTribNac,
                 'codTribNac' => $this->formatCodTribNac((string)$dps->serv->cServ->cTribNac),
                 'cTribMun' => $this->formatCodTribMun((string)$dps->serv->cServ->cTribMun ?? '-'),
                 'descricao' => (string)$dps->serv->cServ->xDescServ,
@@ -709,8 +712,8 @@ class NfsePdfGenerator
         $this->pdf->Cell($col4W, 4, 'Local da Prestação / Sigla UF / País', 0, 1, 'L');
 
         $dataRowY = $startY + 4;
-        $codTrib = $this->truncateTextToLines($this->data['tribNac'], $col1W, 3);
-        $codTribHeight = $this->pdf->getStringHeight($col1W, $codTrib);
+        $codTrib = $this->truncateTextToLines($serv['descricaoTributacao'], $col1W, 3);
+        $codTribHeight = max(4, $this->pdf->getStringHeight($col1W, $codTrib));
         $localPrestacao = $this->data['localPrestacao'];
 
         if (!empty($this->data['emitente']['uf'])) {
@@ -745,7 +748,7 @@ class NfsePdfGenerator
         $this->pdf->SetXY($col4X, $startY + 4);
         $this->pdf->Cell($col4W, 4, $localPrestacao . ' / Brasil', 0, 1, 'L');
 
-        // Descrição — abaixo do bloco do código nacional (até 3 linhas)
+        // Descrição do serviço abaixo da descrição do código de tributação.
         $row2Y = $dataRowY + $codTribHeight;
         $this->pdf->SetY($row2Y);
         $this->pdf->SetFont('helvetica', 'B', 6);
