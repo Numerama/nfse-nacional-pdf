@@ -182,6 +182,16 @@ class NfsePdfGenerator
                 'vRetCp' => isset($dps->valores->trib->tribFed->vRetCP) ? 'R$ ' . number_format((float)$dps->valores->trib->tribFed->vRetCP, 2, ',', '.') : '-'
             ],
             'IbsCbs' => [
+                'exclusoesBaseCalculo' => isset($dps->IBSCBS)
+                    ? 'R$ ' . number_format(
+                        (float) ($dps->valores->vDescCondIncond->vDescIncond ?? 0)
+                        + (float) ($infNFSe->IBSCBS->valores->vCalcReeRepRes ?? 0)
+                        + (float) ($infNFSe->valores->vISSQN ?? 0)
+                        + (float) ($dps->valores->trib->tribFed->piscofins->vPis ?? 0)
+                        + (float) ($dps->valores->trib->tribFed->piscofins->vCofins ?? 0),
+                        2, ',', '.'
+                    )
+                    : '-',
                 'cIndOp' => isset($dps->IBSCBS) ? (string)$dps->IBSCBS->cIndOp : '-',
                 'CST' => isset($dps->IBSCBS->valores->trib) ? (string)$dps->IBSCBS->valores->trib->gIBSCBS->CST : '-',
                 'cClassTrib' => isset($dps->IBSCBS) ? (string)$dps->IBSCBS->valores->trib->gIBSCBS->cClassTrib : '-',
@@ -942,7 +952,7 @@ class NfsePdfGenerator
         // Data row
         $this->pdf->SetFont('helvetica', '', 6);
         $this->pdf->SetXY($col1X, $row8Y + 4);
-        $this->pdf->Cell($col1W, 4, $val['issqnApurado'] > 0 ? 'R$ ' . number_format($val['issqnApurado'], 2, ',', '.') : '-', 0, 0, 'L');
+        $this->pdf->Cell($col1W, 4, $tribIBSCBS['exclusoesBaseCalculo'], 0, 0, 'L');
         $this->pdf->SetXY($col2X, $row8Y + 4);
         $this->pdf->Cell($col2W, 4, $tribIBSCBS['vBC'], 0, 0, 'L');
         $this->pdf->SetXY($col3X, $row8Y + 4);
