@@ -100,7 +100,6 @@ class NfsePdfGenerator
         }
 
         $tomaEndNac = $dps->toma->end->endNac ?? null;
-        $descricaoTributacaoMunicipal = trim((string) $infNFSe->xTribMun);
 
         $this->data = [
             'chaveAcesso' => $chaveAcesso,
@@ -108,6 +107,7 @@ class NfsePdfGenerator
             'localEmissao' => (string)$infNFSe->xLocEmi,
             'localPrestacao' => (string)$infNFSe->xLocPrestacao,
             'localIncidencia' => (string)$infNFSe->xLocIncid,
+            'tribNac' => (string)$infNFSe->xTribNac,
             'dataProcessamento' => $this->formatDateTime((string)$infNFSe->dhProc),
             'numeroDFSe' => (string)$infNFSe->nDFSe,
             'tpEmit' => (string) $dps->tpEmit,
@@ -144,9 +144,6 @@ class NfsePdfGenerator
                 'cMun' => $this->formatIBGE((string)($tomaEndNac->cMun ?? '-')),
             ],
             'servico' => [
-                'descricaoTributacao' => $descricaoTributacaoMunicipal !== ''
-                    ? $descricaoTributacaoMunicipal
-                    : (string) $infNFSe->xTribNac,
                 'codTribNac' => $this->formatCodTribNac((string)$dps->serv->cServ->cTribNac),
                 'cTribMun' => $this->formatCodTribMun((string)$dps->serv->cServ->cTribMun ?? '-'),
                 'descricao' => (string)$dps->serv->cServ->xDescServ,
@@ -198,19 +195,19 @@ class NfsePdfGenerator
                 'cIndOp' => isset($dps->IBSCBS) ? (string)$dps->IBSCBS->cIndOp : '-',
                 'CST' => isset($dps->IBSCBS->valores->trib) ? (string)$dps->IBSCBS->valores->trib->gIBSCBS->CST : '-',
                 'cClassTrib' => isset($dps->IBSCBS) ? (string)$dps->IBSCBS->valores->trib->gIBSCBS->cClassTrib : '-',
-                'cLocalidadeIncid' => isset($dps->IBSCBS) ? (string)$infNFSe->IBSCBS->cLocalidadeIncid : '-',
-                'xLocalidadeIncid' => isset($dps->IBSCBS) ? (string)$infNFSe->IBSCBS->xLocalidadeIncid : '-',
-                'vBC' => isset($dps->IBSCBS) ? 'R$ ' . number_format((float)$infNFSe->IBSCBS->valores->vBC, 2, ',', '.') : '-',
-                'pIBSUF' => isset($dps->IBSCBS) ? number_format((float)$infNFSe->IBSCBS->valores->uf->pIBSUF, 2, ',', '.') . ' %' : '-',
-                'pIBSMun' => isset($dps->IBSCBS) ? number_format((float)$infNFSe->IBSCBS->valores->mun->pIBSMun, 2, ',', '.') . ' %' : '-',
-                'pAliqEfetMun' => isset($dps->IBSCBS) ? number_format((float)$infNFSe->IBSCBS->valores->mun->pAliqEfetMun, 2, ',', '.') . ' %' : '-',
-                'vIBSMun' => isset($dps->IBSCBS) ? 'R$ ' . number_format((float)$infNFSe->IBSCBS->totCIBS->gIBS->gIBSMunTot->vIBSMun, 2, ',', '.') : '-',
-                'pAliqEfetUF' => isset($dps->IBSCBS) ? number_format((float)$infNFSe->IBSCBS->valores->uf->pAliqEfetUF, 2, ',', '.') . ' %' : '-',
-                'vIBSTot' => isset($dps->IBSCBS) ? 'R$ ' . number_format((float)$infNFSe->IBSCBS->totCIBS->gIBS->vIBSTot, 2, ',', '.') : '-',
-                'pCBS' => isset($dps->IBSCBS) ? number_format((float)$infNFSe->IBSCBS->valores->fed->pCBS, 2, ',', '.') . ' %' : '-',
-                'pAliqEfetCBS' => isset($dps->IBSCBS) ? number_format((float)$infNFSe->IBSCBS->valores->fed->pAliqEfetCBS, 2, ',', '.') . ' %' : '-',
-                'vCBS' => isset($dps->IBSCBS) ? 'R$ ' . number_format((float)$infNFSe->IBSCBS->totCIBS->gCBS->vCBS, 2, ',', '.') : '-',
-                'vTotIBSCBS' => isset($dps->IBSCBS) ? 'R$ ' . number_format((float)$infNFSe->IBSCBS->totCIBS->gIBS->vIBSTot + (float)$infNFSe->IBSCBS->totCIBS->gCBS->vCBS, 2, ',', '.') : '-',
+                'cLocalidadeIncid' => isset($dps->IBSCBS) && isset($infNFSe->IBSCBS) ? (string)$infNFSe->IBSCBS->cLocalidadeIncid : '-',
+                'xLocalidadeIncid' => isset($dps->IBSCBS) && isset($infNFSe->IBSCBS) ? (string)$infNFSe->IBSCBS->xLocalidadeIncid : '-',
+                'vBC' => isset($dps->IBSCBS) && isset($infNFSe->IBSCBS) ? 'R$ ' . number_format((float)$infNFSe->IBSCBS->valores->vBC, 2, ',', '.') : '-',
+                'pIBSUF' => isset($dps->IBSCBS) && isset($infNFSe->IBSCBS) ? number_format((float)$infNFSe->IBSCBS->valores->uf->pIBSUF, 2, ',', '.') . ' %' : '-',
+                'pIBSMun' => isset($dps->IBSCBS) && isset($infNFSe->IBSCBS) ? number_format((float)$infNFSe->IBSCBS->valores->mun->pIBSMun, 2, ',', '.') . ' %' : '-',
+                'pAliqEfetMun' => isset($dps->IBSCBS) && isset($infNFSe->IBSCBS) ? number_format((float)$infNFSe->IBSCBS->valores->mun->pAliqEfetMun, 2, ',', '.') . ' %' : '-',
+                'vIBSMun' => isset($dps->IBSCBS) && isset($infNFSe->IBSCBS) ? 'R$ ' . number_format((float)$infNFSe->IBSCBS->totCIBS->gIBS->gIBSMunTot->vIBSMun, 2, ',', '.') : '-',
+                'pAliqEfetUF' => isset($dps->IBSCBS) && isset($infNFSe->IBSCBS) ? number_format((float)$infNFSe->IBSCBS->valores->uf->pAliqEfetUF, 2, ',', '.') . ' %' : '-',
+                'vIBSTot' => isset($dps->IBSCBS) && isset($infNFSe->IBSCBS) ? 'R$ ' . number_format((float)$infNFSe->IBSCBS->totCIBS->gIBS->vIBSTot, 2, ',', '.') : '-',
+                'pCBS' => isset($dps->IBSCBS) && isset($infNFSe->IBSCBS) ? number_format((float)$infNFSe->IBSCBS->valores->fed->pCBS, 2, ',', '.') . ' %' : '-',
+                'pAliqEfetCBS' => isset($dps->IBSCBS) && isset($infNFSe->IBSCBS) ? number_format((float)$infNFSe->IBSCBS->valores->fed->pAliqEfetCBS, 2, ',', '.') . ' %' : '-',
+                'vCBS' => isset($dps->IBSCBS) && isset($infNFSe->IBSCBS) ? 'R$ ' . number_format((float)$infNFSe->IBSCBS->totCIBS->gCBS->vCBS, 2, ',', '.') : '-',
+                'vTotIBSCBS' => isset($dps->IBSCBS) && isset($infNFSe->IBSCBS) ? 'R$ ' . number_format((float)$infNFSe->IBSCBS->totCIBS->gIBS->vIBSTot + (float)$infNFSe->IBSCBS->totCIBS->gCBS->vCBS, 2, ',', '.') : '-',
             ]
         ];
 
@@ -712,8 +709,8 @@ class NfsePdfGenerator
         $this->pdf->Cell($col4W, 4, 'Local da Prestação / Sigla UF / País', 0, 1, 'L');
 
         $dataRowY = $startY + 4;
-        $codTrib = $this->truncateTextToLines($serv['descricaoTributacao'], $col1W, 3);
-        $codTribHeight = max(4, $this->pdf->getStringHeight($col1W, $codTrib));
+        $codTrib = $this->truncateTextToLines($this->data['tribNac'], $col1W, 3);
+        $codTribHeight = $this->pdf->getStringHeight($col1W, $codTrib);
         $localPrestacao = $this->data['localPrestacao'];
 
         if (!empty($this->data['emitente']['uf'])) {
@@ -748,7 +745,7 @@ class NfsePdfGenerator
         $this->pdf->SetXY($col4X, $startY + 4);
         $this->pdf->Cell($col4W, 4, $localPrestacao . ' / Brasil', 0, 1, 'L');
 
-        // Descrição do serviço abaixo da descrição do código de tributação.
+        // Descrição — abaixo do bloco do código nacional (até 3 linhas)
         $row2Y = $dataRowY + $codTribHeight;
         $this->pdf->SetY($row2Y);
         $this->pdf->SetFont('helvetica', 'B', 6);
